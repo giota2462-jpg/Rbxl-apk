@@ -1,0 +1,42 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: |
+          unzip -o RbxlLauncher.zip -d .
+          ls -la RbxlLauncher
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.5
+
+      - name: Build APK
+        working-directory: RbxlLauncher
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename to qpk
+        run: |
+          mkdir -p out
+          cp RbxlLauncher/app/build/outputs/apk/debug/app-debug.apk out/RbxlLauncher.apk
+          cp out/RbxlLauncher.apk out/RbxlLauncher.qpk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RbxlLauncher
+          path: out/*
